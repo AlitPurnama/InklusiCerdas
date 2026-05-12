@@ -1,10 +1,16 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { Bell, Settings } from 'lucide-svelte';
 
-	let { userName = 'Pak Iqbal', avatarUrl = '' } = $props<{
-		userName?: string;
-		avatarUrl?: string;
-	}>();
+	type AuthUser = {
+		name?: string;
+		email?: string;
+		image?: string;
+	} | null;
+
+	const authUser = $derived((page.data.authUser ?? null) as AuthUser);
+	const userName = $derived(authUser?.name || authUser?.email || 'Pengguna');
+	const avatarUrl = $derived(authUser?.image || '');
 
 	const initials = $derived(
 		userName

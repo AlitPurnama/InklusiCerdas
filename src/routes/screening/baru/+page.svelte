@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import AppShell from '$lib/components/app-shell/AppShell.svelte';
 	import {
@@ -27,20 +28,13 @@
 		type ScreeningResponse,
 		type ScreeningSection
 	} from '$lib/screening/instruments';
+	import type {
+		ScreeningDbStatus,
+		ScreeningDraftPayload,
+		StudentIdentity
+	} from '$lib/screening/types';
 
 	type StepId = 1 | 2 | 3 | 4;
-
-	type StudentIdentity = {
-		registrationNumber: string;
-		name: string;
-		birthPlace: string;
-		birthDate: string;
-		gender: string;
-		address: string;
-		guardianName: string;
-		schoolYear: string;
-		screeningDate: string;
-	};
 
 	const steps = [
 		{ id: 1, label: 'Identitas' },
@@ -54,14 +48,27 @@
 		{ value: 'no', label: 'Tidak' },
 		{ value: 'unobserved', label: 'Belum Diobservasi' }
 	] satisfies Array<{ value: ScreeningResponse; label: string }>;
+	const motoricResponseOptions = [
+		{ value: 'yes', label: 'Mampu' },
+		{ value: 'no', label: 'Belum Mampu' },
+		{ value: 'unobserved', label: 'Belum Diobservasi' }
+	] satisfies Array<{ value: ScreeningResponse; label: string }>;
 
-	let currentStep = $state<StepId>(1);
-	let showIdentityErrors = $state(false);
-	let draftSaved = $state(false);
-	let analysisStarted = $state(false);
-	let jsonExported = $state(false);
+	type ScreeningFormDraft = {
+		id: string;
+		status: ScreeningDbStatus;
+		payload: ScreeningDraftPayload;
+	};
 
-	let identity = $state<StudentIdentity>({
+	let { data = {} } = $props<{ data?: { draft?: ScreeningFormDraft | null } }>();
+
+	function getLoadedDraft() {
+		return data.draft ?? null;
+	}
+
+	const loadedDraft = getLoadedDraft();
+	const initialPayload = loadedDraft?.payload ?? null;
+	const defaultIdentity: StudentIdentity = {
 		registrationNumber: '',
 		name: '',
 		birthPlace: '',
@@ -71,22 +78,40 @@
 		guardianName: '',
 		schoolYear: '2025/2026',
 		screeningDate: new Date().toISOString().slice(0, 10)
+	};
+	const defaultResponses = Object.fromEntries(
+		allScreeningSections.flatMap((section) =>
+			section.items.map((item) => [item.id, 'unobserved' satisfies ScreeningResponse])
+		)
+	) as Record<string, ScreeningResponse>;
+	const defaultNotes = Object.fromEntries(
+		allScreeningSections.map((section) => [section.id, ''])
+	) as Record<string, string>;
+
+	let currentStep = $state<StepId>(1);
+	let showIdentityErrors = $state(false);
+	let draftSaved = $state(false);
+	let screeningSubmitted = $state(false);
+	let jsonExported = $state(false);
+	let isSavingDraft = $state(false);
+	let isSubmitting = $state(false);
+	let savedScreeningId = $state(loadedDraft?.id ?? '');
+	let saveError = $state('');
+
+	let identity = $state<StudentIdentity>({
+		...defaultIdentity,
+		...(initialPayload?.student ?? {})
 	});
 
-	let responses = $state<Record<string, ScreeningResponse>>(
-		Object.fromEntries(
-			allScreeningSections.flatMap((section) =>
-				section.items.map((item) => [item.id, 'unobserved' satisfies ScreeningResponse])
-			)
-		) as Record<string, ScreeningResponse>
-	);
+	let responses = $state<Record<string, ScreeningResponse>>({
+		...defaultResponses,
+		...(initialPayload?.raw.responses ?? {})
+	} as Record<string, ScreeningResponse>);
 
-	let notes = $state<Record<string, string>>(
-		Object.fromEntries(allScreeningSections.map((section) => [section.id, ''])) as Record<
-			string,
-			string
-		>
-	);
+	let notes = $state<Record<string, string>>({
+		...defaultNotes,
+		...(initialPayload?.raw.notes ?? {})
+	} as Record<string, string>);
 
 	let openSections = $state<Record<string, boolean>>(
 		Object.fromEntries(
@@ -108,6 +133,7 @@
 	const observationSummary = $derived(calculateSummary(observationSections));
 	const motoricSummary = $derived(calculateSummary(motoricSections));
 	const readyForAnalysis = $derived(identityComplete && summary.observed > 0);
+	const isBusy = $derived(isSavingDraft || isSubmitting);
 
 	const currentTitle = $derived(
 		currentStep === 1
@@ -126,7 +152,7 @@
 				? 'Berikan penilaian observasi untuk setiap indikator hambatan.'
 				: currentStep === 3
 					? 'Catat kemampuan motorik kasar dan halus berdasarkan hasil pengamatan.'
-					: 'Tinjau hasil screening sebelum melanjutkan ke proses analisis.'
+					: 'Tinjau hasil screening sebelum disubmit.'
 	);
 
 	function calculateSummary(sections: ScreeningSection[]) {
@@ -159,13 +185,12 @@
 			.sort((a, b) => b.totals.yes - a.totals.yes);
 	}
 
-	function getResponseLabel(response: ScreeningResponse) {
-		return (
-			responseOptions.find((option) => option.value === response)?.label ?? 'Belum Diobservasi'
-		);
+	function getResponseLabel(response: ScreeningResponse, type: 'observation' | 'motoric') {
+		const options = type === 'motoric' ? motoricResponseOptions : responseOptions;
+		return options.find((option) => option.value === response)?.label ?? 'Belum Diobservasi';
 	}
 
-	function serializeSections(sections: ScreeningSection[]) {
+	function serializeSections(sections: ScreeningSection[], type: 'observation' | 'motoric') {
 		return sections.map((section) => ({
 			id: section.id,
 			title: section.title,
@@ -178,13 +203,13 @@
 					id: item.id,
 					text: item.text,
 					response,
-					responseLabel: getResponseLabel(response)
+					responseLabel: getResponseLabel(response, type)
 				};
 			})
 		}));
 	}
 
-	function buildExportPayload() {
+	function buildExportPayload(): ScreeningDraftPayload {
 		return {
 			schemaVersion: 'inklusicerdas.screening.v1',
 			exportedAt: new Date().toISOString(),
@@ -201,8 +226,8 @@
 				notes: $state.snapshot(notes)
 			},
 			sections: {
-				observation: serializeSections(observationSections),
-				motoric: serializeSections(motoricSections)
+				observation: serializeSections(observationSections, 'observation'),
+				motoric: serializeSections(motoricSections, 'motoric')
 			},
 			indicatedCategories: getIndicatedSections().map(({ section, totals }) => ({
 				id: section.id,
@@ -242,13 +267,14 @@
 
 		jsonExported = true;
 		draftSaved = false;
-		analysisStarted = false;
+		screeningSubmitted = false;
 	}
 
 	function goNext() {
 		draftSaved = false;
-		analysisStarted = false;
+		screeningSubmitted = false;
 		jsonExported = false;
+		saveError = '';
 
 		if (currentStep === 1 && !identityComplete) {
 			showIdentityErrors = true;
@@ -262,25 +288,93 @@
 
 	function goBack() {
 		draftSaved = false;
-		analysisStarted = false;
+		screeningSubmitted = false;
 		jsonExported = false;
+		saveError = '';
 
 		if (currentStep > 1) {
 			currentStep = (currentStep - 1) as StepId;
 		}
 	}
 
-	function saveDraft() {
-		draftSaved = true;
-		analysisStarted = false;
-		jsonExported = false;
+	async function persistScreening(status: 'DRAFT' | 'READY') {
+		const wasNewDraft = !savedScreeningId;
+		const endpoint = savedScreeningId
+			? resolve(`/api/screenings/${savedScreeningId}`)
+			: resolve('/api/screenings');
+		const response = await fetch(endpoint, {
+			method: savedScreeningId ? 'PUT' : 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ status, payload: buildExportPayload() })
+		});
+		const result = (await response.json()) as {
+			success: boolean;
+			message?: string;
+			data?: { id: string };
+		};
+
+		if (!response.ok || !result.success || !result.data?.id) {
+			throw new Error(result.message || 'Gagal menyimpan draft.');
+		}
+
+		savedScreeningId = result.data.id;
+		if (status === 'DRAFT' && wasNewDraft) {
+			history.replaceState(history.state, '', resolve(`/screening/${result.data.id}/edit`));
+		}
+		return result.data.id;
 	}
 
-	function startAnalysis() {
-		if (!readyForAnalysis) return;
-		analysisStarted = true;
+	async function saveDraft() {
+		if (isBusy) return;
+
+		isSavingDraft = true;
+		saveError = '';
+		screeningSubmitted = false;
+		jsonExported = false;
+
+		try {
+			await persistScreening('DRAFT');
+			draftSaved = true;
+		} catch (error) {
+			draftSaved = false;
+			saveError = error instanceof Error ? error.message : 'Gagal menyimpan draft.';
+		} finally {
+			isSavingDraft = false;
+		}
+	}
+
+	function getSubmitValidationError() {
+		if (!identityComplete) return 'Lengkapi identitas wajib sebelum submit screening.';
+		if (summary.observed < 1) return 'Isi minimal satu item observasi sebelum submit screening.';
+		return '';
+	}
+
+	async function submitScreening() {
+		if (isBusy) return;
+
+		const validationError = getSubmitValidationError();
+		if (validationError) {
+			showIdentityErrors = true;
+			saveError = validationError;
+			if (!identityComplete) currentStep = 1;
+			return;
+		}
+
+		isSubmitting = true;
+		saveError = '';
 		draftSaved = false;
 		jsonExported = false;
+
+		try {
+			await persistScreening('READY');
+			screeningSubmitted = true;
+			await goto(resolve('/screening'));
+		} catch (error) {
+			screeningSubmitted = false;
+			saveError = error instanceof Error ? error.message : 'Gagal submit screening.';
+		} finally {
+			isSubmitting = false;
+		}
 	}
 
 	function toggleSection(sectionId: string) {
@@ -506,7 +600,7 @@
 								</span>
 								<span>{section.title}</span>
 							</span>
-							<span class="section-count">{totals.yes} Ya</span>
+							<span class="section-count">{totals.yes} Mampu · {totals.no} Belum Mampu</span>
 							<ChevronDown
 								class={openSections[section.id] ? 'rotated' : ''}
 								size={22}
@@ -521,7 +615,7 @@
 									<div class="check-row">
 										<p>{index + 1}. {item.text}</p>
 										<div class="response-group" aria-label={`Pilihan untuk ${item.text}`}>
-											{#each responseOptions as option (option.value)}
+											{#each motoricResponseOptions as option (option.value)}
 												<label class:checked={responses[item.id] === option.value}>
 													<input
 														bind:group={responses[item.id]}
@@ -599,11 +693,11 @@
 
 					<div class="metric-grid">
 						<div class="metric-card">
-							<span>Indikator Ya</span>
+							<span>Tampak / Mampu</span>
 							<strong>{summary.yes}</strong>
 						</div>
 						<div class="metric-card">
-							<span>Tidak</span>
+							<span>Tidak Tampak / Belum Mampu</span>
 							<strong>{summary.no}</strong>
 						</div>
 						<div class="metric-card">
@@ -627,8 +721,8 @@
 						<div>
 							<h3>Asesmen Motorik</h3>
 							<p>
-								{motoricSummary.yes} Ya, {motoricSummary.no} Tidak, {motoricSummary.unobserved} belum
-								diobservasi
+								{motoricSummary.yes} mampu, {motoricSummary.no} belum mampu,
+								{motoricSummary.unobserved} belum diobservasi
 							</p>
 						</div>
 					</div>
@@ -638,8 +732,11 @@
 					<div class="card-title">
 						<span class="card-icon"><PlayCircle size={24} strokeWidth={1.9} /></span>
 						<div>
-							<h2 id="review-indications">Kategori Dengan Indikasi</h2>
-							<p>Kategori diurutkan dari jumlah jawaban Ya terbanyak.</p>
+							<h2 id="review-indications">Area Teramati</h2>
+							<p>
+								Area observasi diurutkan dari indikator Ya, sedangkan motorik dari tugas yang mampu
+								dilakukan.
+							</p>
 						</div>
 					</div>
 
@@ -647,28 +744,37 @@
 						{#each getIndicatedSections() as indicated (indicated.section.id)}
 							<div>
 								<strong>{indicated.section.title}</strong>
-								<span>{indicated.totals.yes} indikator Ya</span>
+								<span
+									>{indicated.section.id.startsWith('motorik-')
+										? `${indicated.totals.yes} tugas mampu`
+										: `${indicated.totals.yes} indikator Ya`}</span
+								>
 							</div>
 						{:else}
 							<p class="empty-copy">Belum ada kategori dengan jawaban Ya.</p>
 						{/each}
 					</div>
-
-					{#if draftSaved}
-						<p class="success-alert">Draft screening tersimpan untuk sementara di halaman ini.</p>
-					{/if}
-
-					{#if analysisStarted}
-						<p class="success-alert">
-							Screening siap dianalisis. Integrasi halaman analisis bisa ditambahkan pada tahap
-							berikutnya.
-						</p>
-					{/if}
-
-					{#if jsonExported}
-						<p class="success-alert">Data screening berhasil diexport sebagai file JSON.</p>
-					{/if}
 				</section>
+			</div>
+		{/if}
+
+		{#if draftSaved || screeningSubmitted || jsonExported || saveError}
+			<div class="flow-feedback" aria-live="polite">
+				{#if draftSaved}
+					<p class="success-alert">Draft screening tersimpan ke database.</p>
+				{/if}
+
+				{#if screeningSubmitted}
+					<p class="success-alert">Screening berhasil disubmit.</p>
+				{/if}
+
+				{#if jsonExported}
+					<p class="success-alert">Data screening berhasil diexport sebagai file JSON.</p>
+				{/if}
+
+				{#if saveError}
+					<p class="error-alert">{saveError}</p>
+				{/if}
 			</div>
 		{/if}
 
@@ -686,9 +792,9 @@
 			{/if}
 
 			<div class="action-group">
-				<button class="ghost-action" type="button" onclick={saveDraft}>
+				<button class="ghost-action" type="button" disabled={isBusy} onclick={saveDraft}>
 					<Save size={21} strokeWidth={2} />
-					<span>Simpan Draft</span>
+					<span>{isSavingDraft ? 'Menyimpan...' : 'Simpan Draft'}</span>
 				</button>
 
 				{#if currentStep === 4}
@@ -710,14 +816,9 @@
 						<ArrowRight size={22} strokeWidth={2} />
 					</button>
 				{:else}
-					<button
-						class="primary-action"
-						type="button"
-						disabled={!readyForAnalysis}
-						onclick={startAnalysis}
-					>
+					<button class="primary-action" type="button" disabled={isBusy} onclick={submitScreening}>
 						<PlayCircle size={22} strokeWidth={2} />
-						<span>Mulai Analisis</span>
+						<span>{isSubmitting ? 'Menyubmit...' : 'Submit / Selesaikan Screening'}</span>
 					</button>
 				{/if}
 			</div>
@@ -993,8 +1094,21 @@
 		@apply rounded-lg bg-[var(--color-surface-container-low)] p-4;
 	}
 
+	.flow-feedback {
+		@apply flex flex-col gap-3;
+	}
+
+	.flow-feedback .success-alert,
+	.flow-feedback .error-alert {
+		@apply mt-0;
+	}
+
 	.success-alert {
 		@apply mt-5 rounded-lg bg-[var(--color-secondary-fixed)] px-4 py-3 text-base leading-[1.4] font-semibold text-[var(--color-on-secondary-fixed)];
+	}
+
+	.error-alert {
+		@apply mt-5 rounded-lg bg-[var(--color-error-container)] px-4 py-3 text-base leading-[1.4] font-semibold text-[var(--color-on-error-container)];
 	}
 
 	.flow-actions {
@@ -1016,6 +1130,10 @@
 	.ghost-action {
 		@apply border bg-transparent text-[var(--color-primary)];
 		border-color: var(--color-outline);
+	}
+
+	.ghost-action:disabled {
+		@apply cursor-not-allowed opacity-60;
 	}
 
 	.secondary-action:hover,

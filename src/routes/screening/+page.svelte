@@ -2,46 +2,51 @@
 	import AppShell from '$lib/components/app-shell/AppShell.svelte';
 	import ScreeningCard from '$lib/components/screening/ScreeningCard.svelte';
 	import { Search } from 'lucide-svelte';
+	import type { ScreeningListItem } from '$lib/screening/types';
 
-	const screenings = [
-		{
-			name: 'Budi Santoso',
-			screeningId: 'SCR-2023-001',
-			age: '7 Tahun 2 Bulan',
-			updatedAt: '12 April 2026',
-			status: 'draft'
-		},
-		{
-			name: 'Aisyah Putri',
-			screeningId: 'SCR-2023-001',
-			age: '7 Tahun 2 Bulan',
-			updatedAt: '12 April 2026',
-			status: 'selesai'
-		},
-		{
-			name: 'Budi Santoso',
-			screeningId: 'SCR-2023-001',
-			age: '7 Tahun 2 Bulan',
-			updatedAt: '12 April 2026',
-			status: 'draft'
-		}
-	] satisfies Array<{
-		name: string;
-		screeningId: string;
-		age: string;
-		updatedAt: string;
-		status: 'draft' | 'selesai';
-	}>;
+	let { data } = $props<{
+		data: {
+			screenings: ScreeningListItem[];
+			loadError: string;
+		};
+	}>();
 
 	let query = $state('');
+	let screenings = $derived(data.screenings);
+	let deletingId = $state('');
+	let deleteError = $state('');
 
 	const filteredScreenings = $derived(
-		screenings.filter((screening) =>
+		screenings.filter((screening: ScreeningListItem) =>
 			`${screening.name} ${screening.screeningId}`
 				.toLowerCase()
 				.includes(query.trim().toLowerCase())
 		)
 	);
+
+	async function deleteDraft(screening: ScreeningListItem) {
+		if (deletingId) return;
+		if (screening.dbStatus !== 'DRAFT') return;
+		if (!confirm('Hapus draft screening ini?')) return;
+
+		deletingId = screening.id;
+		deleteError = '';
+
+		try {
+			const response = await fetch(`/api/screenings/${screening.id}`, { method: 'DELETE' });
+			const result = (await response.json()) as { success: boolean; message?: string };
+
+			if (!response.ok || !result.success) {
+				throw new Error(result.message || 'Gagal menghapus draft.');
+			}
+
+			screenings = screenings.filter((item: ScreeningListItem) => item.id !== screening.id);
+		} catch (error) {
+			deleteError = error instanceof Error ? error.message : 'Gagal menghapus draft.';
+		} finally {
+			deletingId = '';
+		}
+	}
 </script>
 
 <AppShell active="Daftar Screening">
@@ -63,11 +68,29 @@
 		</header>
 
 		<div class="screening-grid">
-			{#each filteredScreenings as screening, index (`${screening.screeningId}-${index}`)}
-				<ScreeningCard {...screening} />
+			{#if data.loadError}
+				<div class="empty-state empty-state--error">
+					<p>{data.loadError}</p>
+				</div>
+			{/if}
+
+			{#if deleteError}
+				<div class="empty-state empty-state--error">
+					<p>{deleteError}</p>
+				</div>
+			{/if}
+
+			{#each filteredScreenings as screening (screening.id)}
+				<ScreeningCard
+					{...screening}
+					isDeleting={deletingId === screening.id}
+					onDelete={() => deleteDraft(screening)}
+				/>
 			{:else}
 				<div class="empty-state">
-					<p>Tidak ada data screening yang cocok.</p>
+					<p>
+						{query ? 'Tidak ada data screening yang cocok.' : 'Belum ada data screening tersimpan.'}
+					</p>
 				</div>
 			{/each}
 		</div>
@@ -117,6 +140,14 @@
 
 	.empty-state p {
 		@apply m-0 text-base leading-[1.5] text-[var(--color-on-surface-variant)];
+	}
+
+	.empty-state--error {
+		@apply bg-[var(--color-error-container)];
+	}
+
+	.empty-state--error p {
+		@apply text-[var(--color-on-error-container)];
 	}
 
 	@media (max-width: 1536px) {

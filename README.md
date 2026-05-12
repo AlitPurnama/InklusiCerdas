@@ -29,6 +29,28 @@ npm run dev
 npm run dev -- --open
 ```
 
+### Demo user lokal
+
+Login memakai Better Auth email/password. Jika belum ada UI register, buat user demo dari server helper khusus development:
+
+1. Isi env lokal:
+
+```sh
+ENABLE_DEMO_USER_SEED="true"
+DEMO_USER_EMAIL="demo@example.test"
+DEMO_USER_PASSWORD="ganti-password-lokal"
+DEMO_USER_NAME="Pengguna Demo"
+```
+
+2. Jalankan dev server.
+3. Panggil helper server:
+
+```sh
+curl -X POST http://127.0.0.1:5173/api/dev/demo-user
+```
+
+Helper hanya aktif saat development dan `ENABLE_DEMO_USER_SEED="true"`. Password diproses oleh Better Auth, bukan disimpan plaintext oleh aplikasi.
+
 ## Building
 
 To create a production version of your app:

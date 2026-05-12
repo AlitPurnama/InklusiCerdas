@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { ArrowRight, Calendar, Cake, Eye } from 'lucide-svelte';
+	import { resolve } from '$app/paths';
+	import { ArrowRight, Calendar, Cake, Eye, Trash2 } from 'lucide-svelte';
 
-	type ScreeningStatus = 'draft' | 'selesai';
+	type ScreeningStatus = 'draft' | 'ready' | 'selesai';
 
 	let {
 		name,
@@ -9,17 +10,25 @@
 		age,
 		updatedAt,
 		status,
-		actionLabel = status === 'draft' ? 'Lanjutkan Screening' : 'Buka Hasil'
+		actionHref = '',
+		actionLabel = status === 'draft' ? 'Lanjutkan Screening' : 'Buka Hasil',
+		isDeleting = false,
+		onDelete
 	} = $props<{
 		name: string;
 		screeningId: string;
 		age: string;
 		updatedAt: string;
 		status: ScreeningStatus;
+		actionHref?: string;
 		actionLabel?: string;
+		isDeleting?: boolean;
+		onDelete?: () => void;
 	}>();
 
-	const statusLabel = $derived(status === 'draft' ? 'DRAFT' : 'Selesai');
+	const statusLabel = $derived(
+		status === 'draft' ? 'Draft' : status === 'ready' ? 'Siap dianalisis' : 'Sudah dianalisis'
+	);
 </script>
 
 <article class="screening-card">
@@ -45,15 +54,36 @@
 		</div>
 	</div>
 
-	<button class:secondary={status === 'selesai'} class="card-action" type="button">
-		{#if status === 'selesai'}
-			<Eye size={14} strokeWidth={2} aria-hidden="true" />
+	<div class="card-actions">
+		{#if actionHref}
+			<a class:secondary={status !== 'draft'} class="card-action" href={resolve(actionHref as '/')}>
+				{#if status !== 'draft'}
+					<Eye size={14} strokeWidth={2} aria-hidden="true" />
+				{/if}
+				<span>{actionLabel}</span>
+				{#if status === 'draft'}
+					<ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+				{/if}
+			</a>
+		{:else}
+			<button class:secondary={status !== 'draft'} class="card-action" type="button">
+				{#if status !== 'draft'}
+					<Eye size={14} strokeWidth={2} aria-hidden="true" />
+				{/if}
+				<span>{actionLabel}</span>
+				{#if status === 'draft'}
+					<ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+				{/if}
+			</button>
 		{/if}
-		<span>{actionLabel}</span>
-		{#if status === 'draft'}
-			<ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+
+		{#if status === 'draft' && onDelete}
+			<button class="delete-action" type="button" disabled={isDeleting} onclick={onDelete}>
+				<Trash2 size={14} strokeWidth={2} aria-hidden="true" />
+				<span>{isDeleting ? 'Menghapus...' : 'Hapus'}</span>
+			</button>
 		{/if}
-	</button>
+	</div>
 </article>
 
 <style lang="postcss">
@@ -97,8 +127,16 @@
 		@apply bg-[#c8f8cf] text-[#47a95d];
 	}
 
+	.status-chip--ready {
+		@apply bg-[var(--color-secondary-fixed)] text-[var(--color-secondary)];
+	}
+
 	.status-chip--selesai span {
 		@apply bg-[#5cbf70];
+	}
+
+	.status-chip--ready span {
+		@apply bg-[var(--color-secondary)];
 	}
 
 	.card-meta {
@@ -113,7 +151,12 @@
 		@apply shrink-0 text-[var(--color-outline)];
 	}
 
-	.card-action {
+	.card-actions {
+		@apply mt-auto flex flex-col gap-2;
+	}
+
+	.card-action,
+	.delete-action {
 		@apply mt-auto flex min-h-[30px] w-full items-center justify-center gap-2 rounded-md border-0 bg-[var(--color-primary)] px-3 text-[13px] leading-none font-semibold text-[var(--color-on-primary)] transition-colors;
 	}
 
@@ -128,5 +171,18 @@
 
 	.card-action.secondary:hover {
 		@apply bg-[var(--color-surface-container-low)];
+	}
+
+	.delete-action {
+		@apply mt-0 border bg-transparent text-[var(--color-error)];
+		border-color: color-mix(in srgb, var(--color-error) 45%, transparent);
+	}
+
+	.delete-action:hover {
+		@apply bg-[var(--color-error-container)];
+	}
+
+	.delete-action:disabled {
+		@apply cursor-not-allowed opacity-60;
 	}
 </style>

@@ -1,7 +1,5 @@
 import type { Handle } from '@sveltejs/kit';
-import { building } from '$app/environment';
 import { auth } from '$lib/server/auth';
-import { svelteKitHandler } from 'better-auth/svelte-kit';
 
 const handleBetterAuth: Handle = async ({ event, resolve }) => {
 	const session = await auth.api.getSession({ headers: event.request.headers });
@@ -11,7 +9,39 @@ const handleBetterAuth: Handle = async ({ event, resolve }) => {
 		event.locals.user = session.user;
 	}
 
-	return svelteKitHandler({ event, resolve, auth, building });
+	const { pathname } = event.url;
+	if (event.locals.user && pathname === '/login') {
+		return redirectResponse('/');
+	}
+
+	if (!event.locals.user && isProtectedPath(pathname)) {
+		if (pathname.startsWith('/api/')) {
+			return Response.json({ success: false, message: 'Login diperlukan' }, { status: 401 });
+		}
+
+		return redirectResponse('/login');
+	}
+
+	return resolve(event);
 };
 
 export const handle: Handle = handleBetterAuth;
+
+function isProtectedPath(pathname: string) {
+	return (
+		pathname === '/' ||
+		pathname.startsWith('/screening') ||
+		pathname.startsWith('/hasil-analisis') ||
+		pathname.startsWith('/analisis') ||
+		pathname.startsWith('/laporan') ||
+		pathname.startsWith('/bantuan') ||
+		pathname.startsWith('/api/screenings')
+	);
+}
+
+function redirectResponse(location: string) {
+	return new Response(null, {
+		status: 303,
+		headers: { location }
+	});
+}

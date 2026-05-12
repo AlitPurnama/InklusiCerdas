@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { authClient } from '$lib/auth-client';
 	import {
 		ClipboardPlus,
 		ClipboardCheck,
@@ -13,23 +15,35 @@
 	type NavItem = {
 		label: string;
 		href: string;
-		icon: 'dashboard' | 'clipboard' | 'start' | 'analysis' | 'report' | 'help' | 'logout';
+		icon: 'dashboard' | 'clipboard' | 'start' | 'analysis' | 'report' | 'help';
 	};
 
 	let { active = 'Dashboard' } = $props<{ active?: string }>();
+	let isSigningOut = $state(false);
 
 	const mainItems: NavItem[] = [
 		{ label: 'Dashboard', href: '/', icon: 'dashboard' },
 		{ label: 'Daftar Screening', href: '/screening', icon: 'clipboard' },
 		{ label: 'Mulai Screening', href: '/screening/baru', icon: 'start' },
-		{ label: 'Hasil Analisis', href: '/analisis', icon: 'analysis' },
+		{ label: 'Hasil Analisis', href: '/hasil-analisis', icon: 'analysis' },
 		{ label: 'Laporan', href: '/laporan', icon: 'report' }
 	];
 
-	const supportItems: NavItem[] = [
-		{ label: 'Bantuan', href: '/bantuan', icon: 'help' },
-		{ label: 'Keluar', href: '/keluar', icon: 'logout' }
-	];
+	const supportItems: NavItem[] = [{ label: 'Bantuan', href: '/bantuan', icon: 'help' }];
+
+	async function signOut() {
+		if (isSigningOut) return;
+
+		isSigningOut = true;
+
+		try {
+			await authClient.signOut();
+			await invalidateAll();
+			await goto(resolve('/login'));
+		} finally {
+			isSigningOut = false;
+		}
+	}
 </script>
 
 <aside class="leftbar" aria-label="Navigasi utama">
@@ -61,17 +75,28 @@
 
 	<nav class="support" aria-label="Menu bantuan">
 		{#each supportItems as item (item.href)}
-			<a class="nav-item nav-item--support" href={resolve(item.href as '/')}>
+			<a
+				class:active={item.label === active}
+				class="nav-item nav-item--support"
+				href={resolve(item.href as '/')}
+			>
 				<span class="nav-icon" aria-hidden="true">
-					{#if item.icon === 'help'}
-						<CircleHelp size={22} strokeWidth={1.8} />
-					{:else}
-						<LogOut size={22} strokeWidth={1.8} />
-					{/if}
+					<CircleHelp size={22} strokeWidth={1.8} />
 				</span>
 				<span>{item.label}</span>
 			</a>
 		{/each}
+		<button
+			class="nav-item nav-item--support"
+			type="button"
+			disabled={isSigningOut}
+			onclick={signOut}
+		>
+			<span class="nav-icon" aria-hidden="true">
+				<LogOut size={22} strokeWidth={1.8} />
+			</span>
+			<span>{isSigningOut ? 'Keluar...' : 'Keluar'}</span>
+		</button>
 	</nav>
 </aside>
 
@@ -114,6 +139,11 @@
 			color 160ms ease;
 	}
 
+	button.nav-item {
+		@apply cursor-pointer border-0 bg-transparent text-left;
+		width: calc(100% - 30px);
+	}
+
 	.nav-item::before {
 		position: absolute;
 		inset: 0 auto 0 0;
@@ -133,6 +163,10 @@
 
 	.nav-item:hover {
 		background: var(--color-surface-container-low);
+	}
+
+	.nav-item:disabled {
+		@apply cursor-not-allowed opacity-70;
 	}
 
 	.nav-item.active:hover {
@@ -168,6 +202,10 @@
 
 		.nav-item {
 			@apply mr-0 min-w-max rounded-full px-4;
+		}
+
+		button.nav-item {
+			width: auto;
 		}
 
 		.nav-item::before {

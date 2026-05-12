@@ -1,0 +1,233 @@
+{
+	"source": {
+		"title": "Identifikasi Anak Berkebutuhan Khusus di Sekolah Inklusi",
+		"filename": "Identifikasi_ABK_Sekolah_Inklusi.pdf",
+		"summary": "Buku ini adalah panduan praktis bagi guru dan orang tua untuk mengenali karakteristik dan kebutuhan belajar siswa dengan berbagai hambatan permanen maupun temporer. Dokumen ini menekankan proses identifikasi sebagai langkah awal penjaringan (screening) dan rujukan (referral) sebelum dilakukan asesmen profesional.",
+		"limitations": [
+			"Identifikasi bukan merupakan diagnosis medis atau psikologis",
+			"Hanya mencakup hambatan yang bersifat permanen dan beberapa kondisi temporer",
+			"Hasil identifikasi harus ditindaklanjuti dengan pertemuan kasus atau rujukan ke tenaga profesional"
+		]
+	},
+	"principles": [
+		{
+			"title": "Fokus pada Anak",
+			"description": "Guru harus fokus pada potensi dan kemampuan anak, bukan hanya pada gangguan atau kelemahannya.",
+			"page": "2"
+		},
+		{
+			"title": "Perbedaan Disabilitas dan Handicap",
+			"description": "Disabilitas adalah keterbatasan fungsi, sedangkan handicap adalah hambatan lingkungan/sikap yang muncul akibat disabilitas tersebut.",
+			"page": "1"
+		},
+		{
+			"title": "Keunikan Individu",
+			"description": "Setiap anak unik dengan latar belakang budaya dan perkembangan yang berbeda, sehingga layanan pendidikan harus disesuaikan secara individual.",
+			"page": "4"
+		}
+	],
+	"interpretationRules": [
+		{
+			"topic": "Penjaringan (Screening)",
+			"rule": "Menandai gejala-gejala tertentu untuk menyimpulkan apakah anak memerlukan penanganan lebih lanjut atau layanan khusus.",
+			"page": "13"
+		},
+		{
+			"topic": "Kriteria Rujukan",
+			"rule": "Rujukan ke ahli (psikolog/dokter) diperlukan jika masalah berlangsung lama (durasi), terjadi di berbagai pengaturan/sekolah-rumah (pervasif), dan memengaruhi pembelajaran atau kehidupan sosial secara nyata (tingkat keparahan).",
+			"page": "18"
+		},
+		{
+			"topic": "Batasan Performa",
+			"rule": "Anak dianggap mengalami keterlambatan jika kinerjanya setidaknya 25 persen di bawah rata-rata anak seusianya pada bidang motorik, bahasa, atau kognitif.",
+			"page": "3"
+		}
+	],
+	"recommendations": [
+		{
+			"area": "penglihatan",
+			"signals": [
+				"Memicingkan mata atau menaungi mata saat melihat objek",
+				"Memegang bahan bacaan sangat dekat dengan wajah",
+				"Sering menabrak benda atau tersandung saat berjalan",
+				"Mata sering berair, merah, atau bergetar (nystagmus)"
+			],
+			"teacherStrategies": [
+				"Gunakan media cetak dengan huruf yang diperbesar (font size 18 ke atas)",
+				"Berikan isyarat pendengaran untuk pemberitahuan arah atau keselamatan",
+				"Berikan pelatihan orientasi dan mobilitas di lingkungan kelas",
+				"Berikan waktu tambahan untuk menyelesaikan tugas visual"
+			],
+			"parentStrategies": [
+				"Amati kebiasaan anak saat menonton TV atau membaca",
+				"Pastikan pencahayaan rumah cukup dan tepat",
+				"Sediakan alat bantu visual sederhana jika disarankan dokter"
+			],
+			"assessmentFollowUp": [
+				"Gunakan kartu Snellen untuk mengecek ketajaman visual",
+				"Lakukan observasi posisi kepala yang tidak biasa saat melihat sesuatu"
+			],
+			"avoid": ["Mengasumsikan ketidakmampuan visual berarti penurunan kecerdasan intelektual"],
+			"page": "27-30",
+			"notes": "Tunanetra dikelompokkan menjadi low vision dan buta total."
+		},
+		{
+			"area": "pendengaran",
+			"signals": [
+				"Sering memiringkan kepala dalam usaha mendengar",
+				"Kurang atau tidak tanggap bila diajak bicara",
+				"Keterlambatan dalam perkembangan bahasa lisan",
+				"Memberikan perhatian lebih pada getaran daripada suara"
+			],
+			"teacherStrategies": [
+				"Pastikan wajah guru terlihat jelas saat berbicara agar siswa bisa membaca bibir",
+				"Gunakan isyarat visual atau tulisan untuk instruksi utama",
+				"Tempatkan siswa di posisi duduk yang memudahkan akses auditori (paling depan)",
+				"Dorong teman sebaya untuk menggunakan bahasa isyarat dasar atau visual rutin"
+			],
+			"parentStrategies": [
+				"Gunakan alat bantu dengar secara konsisten jika sudah diresepkan",
+				"Latih komunikasi dua arah dengan kontak mata yang kuat"
+			],
+			"assessmentFollowUp": [
+				"Evaluasi audiometri melalui tenaga profesional untuk menentukan tipe gangguan (konduktif/sensorineural)"
+			],
+			"avoid": ["Berbicara terlalu cepat atau membelakangi siswa saat menjelaskan"],
+			"page": "33-38",
+			"notes": "Hambatan pendengaran sangat memengaruhi kemampuan membaca dan ekspresi tertulis."
+		},
+		{
+			"area": "berpikir-kognitif",
+			"signals": [
+				"Kesulitan memahami konsep abstrak",
+				"Daya tangkap lambat dan sulit memproses informasi",
+				"Masalah pada memori jangka pendek dan jangka panjang",
+				"Sulit menggeneralisasikan keterampilan dari satu situasi ke situasi lain"
+			],
+			"teacherStrategies": [
+				"Gunakan instruksi yang singkat, jelas, dan berulang",
+				"Berikan dukungan berdasarkan tingkat kebutuhan (intermittent, limited, extensive, pervasive)",
+				"Fokus pada keterampilan hidup fungsional (functional life skills)",
+				"Gunakan media pembelajaran konkret (benda nyata)"
+			],
+			"parentStrategies": [
+				"Bantu anak melatih kemandirian dalam aktivitas sehari-hari (makan, berpakaian, mandi)",
+				"Berikan pujian pada setiap usaha atau kemajuan kecil yang dilakukan anak"
+			],
+			"assessmentFollowUp": [
+				"Monitor perilaku adaptif (kemampuan memenuhi tuntutan sosial komunitas sesuai usia)"
+			],
+			"avoid": [
+				"Merendahkan martabat anak dengan label 'bodoh' atau 'cacat mental'",
+				"Hanya mengandalkan skor IQ tanpa melihat fungsi sosial anak"
+			],
+			"page": "45-47",
+			"notes": "Tunagrahita kini diklasifikasikan berdasarkan intensitas dukungan yang dibutuhkan."
+		},
+		{
+			"area": "sosial-emosional",
+			"signals": [
+				"Perilaku agresif, memukul, atau merusak (eksternalisasi)",
+				"Penarikan diri dari lingkungan sosial, depresi, atau cemas berlebih (internalisasi)",
+				"Ketidakmampuan membangun hubungan dengan teman sebaya atau guru",
+				"Kegiatan motorik yang tidak terkendali atau vokalisasi tidak pantas"
+			],
+			"teacherStrategies": [
+				"Terapkan modifikasi perilaku dengan penguatan positif (positive reinforcement)",
+				"Gunakan Functional Behavior Assessment (FBA) untuk mencari pemicu perilaku",
+				"Berikan struktur kelas yang sangat konsisten",
+				"Ajarkan keterampilan sosial dan regulasi emosi secara eksplisit"
+			],
+			"parentStrategies": [
+				"Bangun komunikasi yang jujur dan terbuka tentang perasaan anak",
+				"Ciptakan lingkungan rumah yang aman dan minim stres",
+				"Konsisten dalam menerapkan aturan rumah"
+			],
+			"assessmentFollowUp": [
+				"Gunakan skala penilaian perilaku dari berbagai informan (guru, orang tua, siswa)"
+			],
+			"avoid": [
+				"Menyalahkan anak atas hambatan emosi atau perilaku yang mereka alami",
+				"Mengabaikan anak yang terlihat diam/depresi hanya karena tidak mengganggu kelas"
+			],
+			"page": "63-67",
+			"notes": "Terdapat perbedaan signifikan antara perilaku 'terganggu' (pola menetap) dan 'mengganggu' (situasional/sementara)."
+		},
+		{
+			"area": "kombinasi",
+			"signals": [
+				"Defisit interaksi sosial (kurang kontak mata, gagal menjalin pertemanan)",
+				"Masalah komunikasi (bahasa non-fungsional, ekolalia/mengulang kata)",
+				"Perilaku berulang (stereotip), kaku pada rutinitas, keasyikan pada bagian benda",
+				"Resistensi terhadap perubahan lingkungan"
+			],
+			"teacherStrategies": [
+				"Gunakan jadwal visual (visual schedule) untuk memprediksi transisi kegiatan",
+				"Gunakan minat khusus siswa sebagai motivasi belajar",
+				"Sediakan area tenang (quiet zone) ketika anak merasa kewalahan secara sensoris",
+				"Berikan instruksi langkah-demi-langkah (task analysis)"
+			],
+			"parentStrategies": [
+				"Hargai rutinitas anak namun perlahan perkenalkan variasi kecil",
+				"Gunakan bahasa yang literal dan hindari sarkasme atau kiasan yang membingungkan"
+			],
+			"assessmentFollowUp": [
+				"Lakukan skrining perkembangan pada usia 9, 18, 24, dan 30 bulan",
+				"Observasi respon anak terhadap suara lingkungan vs perintah suara manusia"
+			],
+			"avoid": ["Memaksa kontak mata secara berlebihan jika anak merasa stres"],
+			"page": "74-79",
+			"notes": "Karakteristik spektrum autisme sangat bervariasi dari ringan hingga berat."
+		},
+		{
+			"area": "umum",
+			"signals": [
+				"Siswa belajar tidak semudah/seefisien teman sekelas meski kecerdasan normal",
+				"Kesenjangan signifikan antara potensi (IQ) dan prestasi aktual (nilai)",
+				"Kesulitan spesifik pada satu bidang (membaca/menulis/berhitung) sementara bidang lain baik"
+			],
+			"teacherStrategies": [
+				"Gunakan pendekatan multisensori (visual, auditori, kinetik) dalam belajar materi dasar",
+				"Berikan strategi metakognitif (mengajarkan cara belajar/mengevaluasi diri)",
+				"Gunakan teknologi bantu (misal: audio book untuk hambatan membaca)",
+				"Pecah tugas besar menjadi bagian-bagian kecil yang dapat dikelola"
+			],
+			"parentStrategies": [
+				"Bantu anak menjadwalkan waktu tugas rumah dengan arahan yang jelas",
+				"Cari cara kreatif untuk berlatih subjek yang dirasa sulit melalui permainan"
+			],
+			"assessmentFollowUp": [
+				"Identifikasi pola kesalahan (error analysis) dalam tugas harian siswa"
+			],
+			"avoid": [
+				"Memberikan tugas satu-untuk-semua tanpa diferensiasi metode",
+				"Lupa bahwa kesulitan belajar sering disertai harga diri yang rendah"
+			],
+			"page": "82-87",
+			"notes": "Meliputi kesulitan belajar spesifik seperti Disleksia, Disgrafia, dan Diskalkulia."
+		}
+	],
+	"parentLanguageRules": [
+		{
+			"rule": "Gunakan istilah 'hambatan' atau 'tantangan belajar' daripada 'cacat' atau 'penyakit'",
+			"example": "Anak Bapak/Ibu terlihat memiliki tantangan dalam menyerap informasi secara visual, kita bisa mencoba bantuan auditori.",
+			"page": "v"
+		},
+		{
+			"rule": "Fokus pada pengamatan konkret terhadap perilaku anak, bukan label diagnostik",
+			"example": "Kami mengamati anak sering merasa gelisah dan sulit fokus lebih dari 5 menit, bagaimana dengan kegiatannya di rumah?",
+			"page": "12"
+		},
+		{
+			"rule": "Sampaikan bahwa identifikasi bertujuan untuk menentukan layanan dukungan terbaik",
+			"example": "Tujuan kami melakukan pengamatan ini adalah agar kita bisa menyusun cara belajar yang paling nyaman untuk Ananda.",
+			"page": "14"
+		}
+	],
+	"nonDiagnosisSafetyRules": [
+		"Dilarang menyebutkan diagnosis medis (misal: 'Anak Anda menderita ADHD') di aplikasi",
+		"Output AI harus berupa 'Indikasi/Kecenderungan' bukan 'Kesimpulan Medis'",
+		"Setiap laporan hasil harus disertai anjuran untuk berkonsultasi dengan profesional (Dokter, Psikolog, atau Guru PLB)",
+		"Identifikasi hanya didasarkan pada instrumen observasi perilaku yang tercantum dalam lampiran dokumen"
+	]
+}

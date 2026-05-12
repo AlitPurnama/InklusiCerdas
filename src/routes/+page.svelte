@@ -3,18 +3,48 @@
 	import AppShell from '$lib/components/app-shell/AppShell.svelte';
 	import { CalendarClock, ClipboardCheck, File, Folder, PlusCircle } from 'lucide-svelte';
 
-	const stats = [
-		{ label: 'Total Screening', value: 42, tone: 'blue', icon: 'folder' },
-		{ label: 'Draft', value: 8, tone: 'amber', icon: 'document' },
-		{ label: 'Siap Dianalisis', value: 12, tone: 'teal', icon: 'clipboard' },
-		{ label: 'Selesai', value: 22, tone: 'plain', icon: '' }
-	];
+	type DashboardStats = {
+		totalCount: number;
+		draftCount: number;
+		readyCount: number;
+		analyzedCount: number;
+	};
 
-	const recentActivities = [
-		{ title: 'Screening Raka Pratama siap dianalisis', meta: '10 menit lalu', tone: 'teal' },
-		{ title: 'Draft Nabila Azzahra tersimpan', meta: 'Hari ini, 09.15', tone: 'amber' },
-		{ title: 'Laporan bulanan menunggu ditinjau', meta: 'Kemarin, 16.40', tone: 'blue' }
-	];
+	type Activity = {
+		id: string;
+		title: string;
+		meta: string;
+		tone: 'amber' | 'teal' | 'blue';
+	};
+
+	type LatestDraft = {
+		actionHref: string;
+		displayName: string;
+		shortId: string;
+	} | null;
+
+	let { data } = $props<{
+		data: {
+			stats: DashboardStats;
+			activities: Activity[];
+			latestDraft: LatestDraft;
+			loadError: string;
+			authUser?: {
+				name?: string;
+				email?: string;
+			} | null;
+		};
+	}>();
+
+	const userName = $derived(data.authUser?.name || data.authUser?.email || 'Pengguna');
+	const stats = $derived(data.stats);
+	const statCards = $derived([
+		{ label: 'Total Screening', value: stats.totalCount, tone: 'blue', icon: 'folder' },
+		{ label: 'Draft', value: stats.draftCount, tone: 'amber', icon: 'document' },
+		{ label: 'Siap Dianalisis', value: stats.readyCount, tone: 'teal', icon: 'clipboard' },
+		{ label: 'Selesai', value: stats.analyzedCount, tone: 'plain', icon: '' }
+	]);
+	const hasOpenPriority = $derived(stats.readyCount > 0 || stats.draftCount > 0);
 </script>
 
 <AppShell active="Dashboard">
@@ -23,7 +53,7 @@
 			<div class="dashboard-main">
 				<div class="welcome-card">
 					<div>
-						<h1 id="dashboard-title">Selamat pagi, Pak Iqbal.</h1>
+						<h1 id="dashboard-title">Selamat datang, {userName}.</h1>
 						<p>Apa yang ingin anda kerjakan hari ini?</p>
 					</div>
 					<div class="quick-actions" aria-label="Aksi cepat">
@@ -31,17 +61,33 @@
 							<PlusCircle size={21} strokeWidth={2} />
 							<span>Mulai Screening<br />Baru</span>
 						</a>
-						<button class="quick-action quick-action--disabled" type="button" disabled>
-							<File size={21} strokeWidth={2} />
-							<span>Lanjutkan Draft<br />Terakhir</span>
-						</button>
+						{#if data.latestDraft}
+							<a class="quick-action" href={resolve(data.latestDraft.actionHref as '/')}>
+								<File size={21} strokeWidth={2} />
+								<span>Lanjutkan Draft<br />Terakhir</span>
+							</a>
+						{:else}
+							<button
+								class="quick-action quick-action--disabled"
+								type="button"
+								disabled
+								title="Belum ada draft tersimpan"
+							>
+								<File size={21} strokeWidth={2} />
+								<span>Lanjutkan Draft<br />Terakhir</span>
+							</button>
+						{/if}
 					</div>
 				</div>
+
+				{#if data.loadError}
+					<div class="notice notice--error">{data.loadError}</div>
+				{/if}
 
 				<section class="summary" aria-labelledby="summary-title">
 					<h2 id="summary-title">Ringkasan Status</h2>
 					<div class="stat-grid">
-						{#each stats as stat (stat.label)}
+						{#each statCards as stat (stat.label)}
 							<article class="stat-card">
 								<div class="stat-card__header">
 									<h3>{stat.label}</h3>
@@ -76,19 +122,42 @@
 				</div>
 
 				<div class="review-card">
-					<span>Perlu Ditinjau</span>
-					<strong>5</strong>
-					<p>screening menunggu validasi hasil analisis</p>
+					<span>Perlu Dianalisis</span>
+					<strong>{stats.readyCount}</strong>
+					<p>screening siap dianalisis dari database</p>
+				</div>
+
+				<div class="priority-block">
+					{#if hasOpenPriority}
+						<ul class="priority-list" aria-label="Prioritas screening">
+							{#if stats.readyCount > 0}
+								<li><strong>{stats.readyCount}</strong> screening siap dianalisis</li>
+							{/if}
+							{#if stats.draftCount > 0}
+								<li><strong>{stats.draftCount}</strong> draft perlu dilanjutkan</li>
+							{/if}
+						</ul>
+					{:else}
+						<p class="empty-priority">Tidak ada screening yang perlu ditinjau hari ini.</p>
+					{/if}
+
+					{#if stats.analyzedCount > 0}
+						<p class="analyzed-note">{stats.analyzedCount} hasil analisis tersedia.</p>
+					{/if}
 				</div>
 
 				<ul class="activity-list">
-					{#each recentActivities as activity (activity.title)}
+					{#each data.activities as activity (activity.id)}
 						<li>
 							<span class={`activity-dot activity-dot--${activity.tone}`} aria-hidden="true"></span>
 							<div>
 								<strong>{activity.title}</strong>
 								<p>{activity.meta}</p>
 							</div>
+						</li>
+					{:else}
+						<li class="activity-empty">
+							<p>Belum ada aktivitas screening tersimpan.</p>
 						</li>
 					{/each}
 				</ul>
@@ -142,6 +211,15 @@
 		@apply cursor-not-allowed opacity-[0.55];
 	}
 
+	.notice {
+		@apply rounded-lg border px-5 py-4 text-sm leading-[1.5] font-semibold;
+	}
+
+	.notice--error {
+		@apply bg-[var(--color-error-container)] text-[var(--color-on-error-container)];
+		border-color: color-mix(in srgb, var(--color-error) 35%, transparent);
+	}
+
 	.summary {
 		@apply flex flex-col gap-4;
 	}
@@ -191,6 +269,28 @@
 		@apply mt-2 mb-0 text-sm leading-[1.45] text-[var(--color-inverse-on-surface)];
 	}
 
+	.priority-block {
+		@apply rounded-lg border bg-[var(--color-surface-container-low)] p-4;
+		border-color: var(--color-outline-variant);
+	}
+
+	.priority-list {
+		@apply m-0 flex list-none flex-col gap-2 p-0 text-sm leading-[1.45] text-[var(--color-on-surface-variant)];
+	}
+
+	.priority-list strong {
+		@apply text-[var(--color-primary)];
+	}
+
+	.empty-priority,
+	.analyzed-note {
+		@apply m-0 text-sm leading-[1.45] text-[var(--color-on-surface-variant)];
+	}
+
+	.analyzed-note {
+		@apply mt-3 font-semibold text-[var(--color-secondary)];
+	}
+
 	.activity-list {
 		@apply m-0 flex list-none flex-col gap-4 p-0;
 	}
@@ -205,6 +305,15 @@
 
 	.activity-list p {
 		@apply mt-1 mb-0 text-sm leading-[1.3] text-[var(--color-on-surface-variant)];
+	}
+
+	.activity-empty {
+		@apply block rounded-lg border bg-[var(--color-surface-container-low)] p-4;
+		border-color: var(--color-outline-variant);
+	}
+
+	.activity-empty p {
+		@apply m-0;
 	}
 
 	.activity-dot {
