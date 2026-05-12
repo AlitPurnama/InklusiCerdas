@@ -27,7 +27,7 @@
 	}>();
 
 	const statusLabel = $derived(
-		status === 'draft' ? 'Draft' : status === 'ready' ? 'Siap dianalisis' : 'Sudah dianalisis'
+		status === 'draft' ? 'Draft' : status === 'ready' ? 'Siap Dianalisis' : 'Sudah Dianalisis'
 	);
 </script>
 

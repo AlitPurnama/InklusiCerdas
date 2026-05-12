@@ -12,7 +12,6 @@
 		ChevronDown,
 		ClipboardCheck,
 		ClipboardList,
-		Download,
 		Ear,
 		Eye,
 		Hand,
@@ -92,7 +91,6 @@
 	let showIdentityErrors = $state(false);
 	let draftSaved = $state(false);
 	let screeningSubmitted = $state(false);
-	let jsonExported = $state(false);
 	let isSavingDraft = $state(false);
 	let isSubmitting = $state(false);
 	let savedScreeningId = $state(loadedDraft?.id ?? '');
@@ -239,41 +237,9 @@
 		};
 	}
 
-	function getExportFileName() {
-		const baseName = identity.name.trim() || identity.registrationNumber.trim() || 'screening';
-		const slug =
-			baseName
-				.toLowerCase()
-				.normalize('NFKD')
-				.replace(/[\u0300-\u036f]/g, '')
-				.replace(/[^a-z0-9]+/g, '-')
-				.replace(/^-|-$/g, '') || 'screening';
-
-		return `screening-${slug}-${new Date().toISOString().slice(0, 10)}.json`;
-	}
-
-	function exportJson() {
-		const json = JSON.stringify(buildExportPayload(), null, 2);
-		const blob = new Blob([json], { type: 'application/json' });
-		const url = URL.createObjectURL(blob);
-		const anchor = document.createElement('a');
-
-		anchor.href = url;
-		anchor.download = getExportFileName();
-		document.body.append(anchor);
-		anchor.click();
-		anchor.remove();
-		URL.revokeObjectURL(url);
-
-		jsonExported = true;
-		draftSaved = false;
-		screeningSubmitted = false;
-	}
-
 	function goNext() {
 		draftSaved = false;
 		screeningSubmitted = false;
-		jsonExported = false;
 		saveError = '';
 
 		if (currentStep === 1 && !identityComplete) {
@@ -289,7 +255,6 @@
 	function goBack() {
 		draftSaved = false;
 		screeningSubmitted = false;
-		jsonExported = false;
 		saveError = '';
 
 		if (currentStep > 1) {
@@ -330,7 +295,6 @@
 		isSavingDraft = true;
 		saveError = '';
 		screeningSubmitted = false;
-		jsonExported = false;
 
 		try {
 			await persistScreening('DRAFT');
@@ -344,8 +308,9 @@
 	}
 
 	function getSubmitValidationError() {
-		if (!identityComplete) return 'Lengkapi identitas wajib sebelum submit screening.';
-		if (summary.observed < 1) return 'Isi minimal satu item observasi sebelum submit screening.';
+		if (!identityComplete) return 'Lengkapi identitas wajib sebelum menyelesaikan screening.';
+		if (summary.observed < 1)
+			return 'Isi minimal satu item observasi sebelum menyelesaikan screening.';
 		return '';
 	}
 
@@ -363,7 +328,6 @@
 		isSubmitting = true;
 		saveError = '';
 		draftSaved = false;
-		jsonExported = false;
 
 		try {
 			await persistScreening('READY');
@@ -371,7 +335,7 @@
 			await goto(resolve('/screening'));
 		} catch (error) {
 			screeningSubmitted = false;
-			saveError = error instanceof Error ? error.message : 'Gagal submit screening.';
+			saveError = error instanceof Error ? error.message : 'Gagal menyelesaikan screening.';
 		} finally {
 			isSubmitting = false;
 		}
@@ -650,7 +614,9 @@
 						<span class="card-icon"><UserRound size={24} strokeWidth={1.9} /></span>
 						<div>
 							<h2 id="review-student">Identitas Siswa</h2>
-							<p>Pastikan data siswa sudah sesuai sebelum memulai analisis.</p>
+							<p>
+								Ringkasan ini tidak menampilkan alamat, tempat lahir, atau tanggal lahir lengkap.
+							</p>
 						</div>
 					</div>
 
@@ -664,20 +630,16 @@
 							<strong>{identity.registrationNumber || '-'}</strong>
 						</div>
 						<div>
-							<span>Tempat/Tanggal Lahir</span>
-							<strong
-								>{identity.birthPlace || '-'}{identity.birthDate
-									? `, ${identity.birthDate}`
-									: ''}</strong
-							>
+							<span>Tahun Pelajaran</span>
+							<strong>{identity.schoolYear || '-'}</strong>
 						</div>
 						<div>
 							<span>Jenis Kelamin</span>
 							<strong>{identity.gender || '-'}</strong>
 						</div>
 						<div class="wide">
-							<span>Alamat</span>
-							<strong>{identity.address || '-'}</strong>
+							<span>Tanggal Screening</span>
+							<strong>{identity.screeningDate || '-'}</strong>
 						</div>
 					</div>
 				</section>
@@ -758,7 +720,7 @@
 			</div>
 		{/if}
 
-		{#if draftSaved || screeningSubmitted || jsonExported || saveError}
+		{#if draftSaved || screeningSubmitted || saveError}
 			<div class="flow-feedback" aria-live="polite">
 				{#if draftSaved}
 					<p class="success-alert">Draft screening tersimpan ke database.</p>
@@ -766,10 +728,6 @@
 
 				{#if screeningSubmitted}
 					<p class="success-alert">Screening berhasil disubmit.</p>
-				{/if}
-
-				{#if jsonExported}
-					<p class="success-alert">Data screening berhasil diexport sebagai file JSON.</p>
 				{/if}
 
 				{#if saveError}
@@ -797,13 +755,6 @@
 					<span>{isSavingDraft ? 'Menyimpan...' : 'Simpan Draft'}</span>
 				</button>
 
-				{#if currentStep === 4}
-					<button class="ghost-action" type="button" onclick={exportJson}>
-						<Download size={21} strokeWidth={2} />
-						<span>Export JSON</span>
-					</button>
-				{/if}
-
 				{#if currentStep < 4}
 					<button class="primary-action" type="button" onclick={goNext}>
 						<span
@@ -818,7 +769,7 @@
 				{:else}
 					<button class="primary-action" type="button" disabled={isBusy} onclick={submitScreening}>
 						<PlayCircle size={22} strokeWidth={2} />
-						<span>{isSubmitting ? 'Menyubmit...' : 'Submit / Selesaikan Screening'}</span>
+						<span>{isSubmitting ? 'Menyelesaikan...' : 'Selesaikan Screening'}</span>
 					</button>
 				{/if}
 			</div>

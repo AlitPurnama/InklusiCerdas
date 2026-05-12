@@ -15,13 +15,14 @@ export async function loadAnalysisPageData(url: URL) {
 			loadError: ''
 		};
 	} catch (error) {
+		console.error('analysis.page.load.failed', {
+			errorType: error instanceof Error ? error.name : 'unknown'
+		});
+
 		return {
 			screenings: [],
 			selected: null,
-			loadError:
-				error instanceof Error
-					? `Gagal memuat hasil analisis: ${error.message}`
-					: 'Gagal memuat hasil analisis'
+			loadError: 'Gagal memuat hasil analisis. Coba ulangi beberapa saat lagi.'
 		};
 	}
 }

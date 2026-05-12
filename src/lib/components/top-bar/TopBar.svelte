@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Bell, Settings } from 'lucide-svelte';
 
 	type AuthUser = {
 		name?: string;
@@ -25,19 +24,17 @@
 <header class="topbar">
 	<div class="topbar__spacer"></div>
 	<div class="topbar__actions" aria-label="Aksi akun">
-		<button class="icon-button" type="button" aria-label="Notifikasi">
-			<Bell size={18} strokeWidth={1.9} />
-		</button>
-		<button class="icon-button" type="button" aria-label="Pengaturan">
-			<Settings size={18} strokeWidth={1.9} />
-		</button>
-		<button class="avatar" type="button" aria-label={`Profil ${userName}`}>
+		<div class="user-summary">
+			<span>Masuk sebagai</span>
+			<strong>{userName}</strong>
+		</div>
+		<div class="avatar" aria-label={`Profil ${userName}`}>
 			{#if avatarUrl}
 				<img src={avatarUrl} alt="" />
 			{:else}
 				<span>{initials}</span>
 			{/if}
-		</button>
+		</div>
 	</div>
 </header>
 
@@ -54,16 +51,11 @@
 	}
 
 	.topbar__actions {
-		@apply flex items-center gap-[17px];
+		@apply flex items-center gap-3;
 	}
 
-	.icon-button,
 	.avatar {
-		@apply grid cursor-pointer place-items-center border-0 bg-transparent text-[var(--color-primary)];
-	}
-
-	.icon-button {
-		@apply h-5 w-5 p-0;
+		@apply grid place-items-center text-[var(--color-primary)];
 	}
 
 	.avatar {
@@ -71,18 +63,29 @@
 		border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
 	}
 
-	.avatar img {
-		@apply h-full w-full object-cover;
+	.user-summary {
+		@apply flex flex-col items-end text-right;
 	}
 
-	.icon-button:hover,
-	.avatar:hover {
-		color: var(--color-secondary);
+	.user-summary span {
+		@apply text-[11px] leading-[1.2] text-[var(--color-on-surface-variant)];
+	}
+
+	.user-summary strong {
+		@apply max-w-[220px] truncate text-sm leading-[1.25] font-bold text-[var(--color-primary)];
+	}
+
+	.avatar img {
+		@apply h-full w-full object-cover;
 	}
 
 	@media (max-width: 900px) {
 		.topbar {
 			@apply px-5;
+		}
+
+		.user-summary {
+			@apply hidden;
 		}
 	}
 </style>

@@ -108,7 +108,7 @@ function buildReportContext(
 		screeningDate: formatInputDate(screening.screeningDate) || 'Belum dicatat',
 		schoolYear: cleanText(screening.schoolYear, 'Belum dicatat'),
 		gender: cleanText(screening.gender, 'Belum dicatat'),
-		statusLabel: screening.status === 'ANALYZED' ? 'Sudah dianalisis' : 'Belum dianalisis',
+		statusLabel: screening.status === 'ANALYZED' ? 'Sudah Dianalisis' : 'Belum Dianalisis',
 		printedAt: formatDateTime(new Date()),
 		analysis,
 		parentSummary,
@@ -165,7 +165,7 @@ function renderHeader(doc: PDFKit.PDFDocument, context: ReportContext) {
 function renderIdentity(doc: PDFKit.PDFDocument, context: ReportContext) {
 	sectionTitle(doc, 'Identitas Screening');
 	const rows = [
-		['Nama/Inisial siswa', context.studentName],
+		['Inisial siswa', context.studentName],
 		['Nomor screening', context.screeningNumber],
 		['Tanggal screening', context.screeningDate],
 		['Tahun ajaran', context.schoolYear],
@@ -823,7 +823,15 @@ function getSafeSectionTitle(section: Pick<SerializedScreeningSection, 'id' | 't
 function getSafeStudentLabel(value: string | null, shortId: string) {
 	const cleanValue = cleanText(value, '');
 	if (!cleanValue || isAuditValue(cleanValue)) return `Siswa #${shortId}`;
-	return cleanValue;
+
+	const initials = cleanValue
+		.split(/\s+/)
+		.filter(Boolean)
+		.slice(0, 2)
+		.map((part) => `${part[0]?.toUpperCase()}.`)
+		.join(' ');
+
+	return initials ? `Siswa ${initials}` : `Siswa #${shortId}`;
 }
 
 function cleanText(value: unknown, fallback = '-') {

@@ -197,7 +197,7 @@
 		}
 
 		.support {
-			@apply hidden;
+			@apply mt-0 pt-0;
 		}
 
 		.nav-item {

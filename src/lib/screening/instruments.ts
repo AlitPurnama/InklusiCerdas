@@ -18,8 +18,8 @@ export const observationSections: ScreeningSection[] = [
 		title: 'Hambatan Penglihatan',
 		icon: 'eye',
 		items: [
-			{ id: 'penglihatan-1', text: 'Tidak mampu melihat.' },
-			{ id: 'penglihatan-2', text: 'Tidak mampu mengenali orang pada jarak 6 meter.' },
+			{ id: 'penglihatan-1', text: 'Respons terhadap rangsang visual belum tampak.' },
+			{ id: 'penglihatan-2', text: 'Kesulitan mengenali orang pada jarak 6 meter.' },
 			{ id: 'penglihatan-3', text: 'Kerusakan nyata pada kedua bola mata.' },
 			{ id: 'penglihatan-4', text: 'Sering meraba-raba atau tersandung waktu berjalan.' },
 			{
@@ -39,7 +39,7 @@ export const observationSections: ScreeningSection[] = [
 		title: 'Hambatan Pendengaran',
 		icon: 'ear',
 		items: [
-			{ id: 'pendengaran-1', text: 'Secara nyata tidak mampu dengar.' },
+			{ id: 'pendengaran-1', text: 'Respons terhadap suara belum tampak secara konsisten.' },
 			{ id: 'pendengaran-2', text: 'Terlambat perkembangan bahasa.' },
 			{ id: 'pendengaran-3', text: 'Sering menggunakan isyarat dalam berkomunikasi.' },
 			{ id: 'pendengaran-4', text: 'Kurang atau tidak tanggap bila diajak bicara.' },
@@ -59,11 +59,11 @@ export const observationSections: ScreeningSection[] = [
 				id: 'berpikir-1',
 				text: 'Penampilan fisik tidak seimbang, misalnya kepala terlalu kecil atau besar.'
 			},
-			{ id: 'berpikir-2', text: 'Tidak dapat mengurus diri sendiri sesuai usia.' },
+			{ id: 'berpikir-2', text: 'Kemandirian mengurus diri belum sesuai usia.' },
 			{ id: 'berpikir-3', text: 'Perkembangan bicara atau bahasa terlambat.' },
 			{
 				id: 'berpikir-4',
-				text: 'Tidak ada atau sangat kurang perhatian terhadap lingkungan.'
+				text: 'Perhatian terhadap lingkungan belum tampak atau sangat terbatas.'
 			},
 			{ id: 'berpikir-5', text: 'Koordinasi gerakan kurang atau sering tidak terkendali.' },
 			{ id: 'berpikir-6', text: 'Sering keluar ludah atau cairan dari mulut.' }
@@ -77,13 +77,13 @@ export const observationSections: ScreeningSection[] = [
 			{ id: 'fisik-1', text: 'Anggota gerak tubuh kaku, lemah, atau lumpuh.' },
 			{
 				id: 'fisik-2',
-				text: 'Kesulitan dalam gerakan, tidak sempurna, tidak lentur, atau tidak terkendali.'
+				text: 'Kesulitan melakukan gerakan secara lengkap, lentur, atau terkendali.'
 			},
 			{
 				id: 'fisik-3',
-				text: 'Terdapat bagian anggota gerak yang tidak lengkap, tidak sempurna, atau lebih kecil dari biasanya.'
+				text: 'Terdapat bagian anggota gerak yang tidak lengkap atau lebih kecil dari biasanya.'
 			},
-			{ id: 'fisik-4', text: 'Terdapat cacat pada alat gerak.' },
+			{ id: 'fisik-4', text: 'Terdapat perbedaan bentuk atau fungsi pada alat gerak.' },
 			{ id: 'fisik-5', text: 'Jari tangan kaku dan tidak dapat menggenggam.' },
 			{
 				id: 'fisik-6',
@@ -94,16 +94,16 @@ export const observationSections: ScreeningSection[] = [
 	},
 	{
 		id: 'autisme',
-		title: 'Autisme',
+		title: 'Komunikasi Sosial dan Perilaku',
 		icon: 'puzzle',
 		items: [
 			{ id: 'autisme-1', text: 'Suka menirukan suara atau instruksi.' },
-			{ id: 'autisme-2', text: 'Bicara sendiri dengan kata-kata yang aneh.' },
+			{ id: 'autisme-2', text: 'Bicara sendiri dengan kata-kata yang belum biasa.' },
 			{ id: 'autisme-3', text: 'Menghindari kontak mata.' },
 			{ id: 'autisme-4', text: 'Senang membariskan benda-benda.' },
 			{ id: 'autisme-5', text: 'Senang tiduran di lantai.' },
 			{ id: 'autisme-6', text: 'Senang mengibas-ngibaskan tangan.' },
-			{ id: 'autisme-7', text: 'Suka merusak.' },
+			{ id: 'autisme-7', text: 'Perilaku merusak benda muncul saat observasi.' },
 			{ id: 'autisme-8', text: 'Sering memutar atau menggelengkan kepala.' }
 		]
 	}

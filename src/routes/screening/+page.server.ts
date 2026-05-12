@@ -8,12 +8,13 @@ export const load: PageServerLoad = async () => {
 			loadError: ''
 		};
 	} catch (error) {
+		console.error('screening.list.page.failed', {
+			errorType: error instanceof Error ? error.name : 'unknown'
+		});
+
 		return {
 			screenings: [],
-			loadError:
-				error instanceof Error
-					? `Gagal memuat data screening: ${error.message}`
-					: 'Gagal memuat data screening'
+			loadError: 'Gagal memuat data screening. Coba ulangi beberapa saat lagi.'
 		};
 	}
 };

@@ -57,11 +57,33 @@ export const POST: RequestHandler = async ({ params }) => {
 		});
 	} catch (error) {
 		if (error instanceof AiConfigurationError) {
-			return json({ success: false, message: error.message }, { status: 503 });
+			console.error('ai.analysis.configuration.failed', {
+				screeningId: params.id,
+				errorType: error.name
+			});
+
+			return json(
+				{ success: false, message: 'Konfigurasi layanan AI belum tersedia.' },
+				{ status: 503 }
+			);
 		}
 
 		if (error instanceof AiProviderError) {
-			return json({ success: false, message: error.message }, { status: 502 });
+			console.error('ai.analysis.provider.failed', {
+				screeningId: params.id,
+				errorType: error.name
+			});
+
+			return json(
+				{
+					success: false,
+					message:
+						error.message.includes('membatasi request') || error.message.includes('kuota')
+							? 'Layanan AI sedang membatasi request atau kuota sedang habis. Coba lagi beberapa saat lagi.'
+							: 'Layanan AI belum dapat memproses analisis. Coba ulangi beberapa saat lagi.'
+				},
+				{ status: 502 }
+			);
 		}
 
 		return json({ success: false, message: 'Gagal melakukan analisis AI' }, { status: 500 });

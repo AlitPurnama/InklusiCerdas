@@ -82,7 +82,7 @@
 
 			<div class="recap-grid">
 				<div>
-					<span>Sudah dianalisis</span>
+					<span>Sudah Dianalisis</span>
 					<strong>{report.analyzedPercentage}%</strong>
 				</div>
 				<div>
@@ -90,7 +90,7 @@
 					<strong>{report.draftRemainingCount}</strong>
 				</div>
 				<div>
-					<span>Siap dianalisis</span>
+					<span>Siap Dianalisis</span>
 					<strong>{report.readyPendingCount}</strong>
 				</div>
 			</div>

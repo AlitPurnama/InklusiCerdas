@@ -175,7 +175,7 @@ function getShortId(id: string) {
 function getSafeDisplayName(name: string | null, shortId: string) {
 	const trimmed = name?.trim() ?? '';
 	if (!trimmed) return `Screening ${shortId}`;
-	if (/AUDIT_|RAHASIA|SECRET|PRIVATE/i.test(trimmed)) return 'Siswa Demo';
+	if (/AUDIT_|RAHASIA|SECRET|PRIVATE/i.test(trimmed)) return `Siswa ${shortId}`;
 
 	const parts = trimmed.split(/\s+/).filter(Boolean);
 	const initials = parts

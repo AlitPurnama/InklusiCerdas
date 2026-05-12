@@ -112,7 +112,8 @@
 	}
 
 	function getSafeStudentLabel(screening: { id: string; name?: string | null }) {
-		if (!screening.name || isAuditValue(screening.name)) return 'Siswa Demo';
+		if (!screening.name || isAuditValue(screening.name))
+			return `Siswa #${screening.id.slice(0, 4).toUpperCase()}`;
 		return screening.name;
 	}
 
@@ -122,8 +123,8 @@
 
 	function getStatusLabel(status: ScreeningDbStatus | ScreeningListItem['status']) {
 		if (status === 'DRAFT' || status === 'draft') return 'Draft';
-		if (status === 'READY' || status === 'ready') return 'Siap dianalisis';
-		return 'Sudah dianalisis';
+		if (status === 'READY' || status === 'ready') return 'Siap Dianalisis';
+		return 'Sudah Dianalisis';
 	}
 
 	function getTendencyHeadline(value: { kategoriPerhatian?: string[]; levelKeyakinan?: string }) {
@@ -646,7 +647,7 @@
 			return 'Konfigurasi layanan AI belum tersedia.';
 		}
 		if (message.includes('format yang belum valid') || message.includes('Output AI')) {
-			return 'Layanan AI mengembalikan format yang belum valid. Coba ulangi analisis.';
+			return 'Analisis belum dapat diproses. Coba ulangi beberapa saat lagi.';
 		}
 		return 'Analisis gagal diproses. Coba lagi.';
 	}
@@ -965,7 +966,7 @@
 									<h2>Screening masih draft</h2>
 									<p>Lanjutkan pengisian sebelum dianalisis.</p>
 								{:else if canAnalyzeSelected}
-									<h2>Screening siap dianalisis</h2>
+									<h2>Screening Siap Dianalisis</h2>
 									<p>
 										Data screening sudah tersimpan dan siap diproses oleh AI sebagai dukungan
 										screening awal.

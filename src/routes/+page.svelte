@@ -42,7 +42,7 @@
 		{ label: 'Total Screening', value: stats.totalCount, tone: 'blue', icon: 'folder' },
 		{ label: 'Draft', value: stats.draftCount, tone: 'amber', icon: 'document' },
 		{ label: 'Siap Dianalisis', value: stats.readyCount, tone: 'teal', icon: 'clipboard' },
-		{ label: 'Selesai', value: stats.analyzedCount, tone: 'plain', icon: '' }
+		{ label: 'Sudah Dianalisis', value: stats.analyzedCount, tone: 'plain', icon: '' }
 	]);
 	const hasOpenPriority = $derived(stats.readyCount > 0 || stats.draftCount > 0);
 </script>
@@ -124,14 +124,14 @@
 				<div class="review-card">
 					<span>Perlu Dianalisis</span>
 					<strong>{stats.readyCount}</strong>
-					<p>screening siap dianalisis dari database</p>
+					<p>screening dengan status Siap Dianalisis dari database</p>
 				</div>
 
 				<div class="priority-block">
 					{#if hasOpenPriority}
 						<ul class="priority-list" aria-label="Prioritas screening">
 							{#if stats.readyCount > 0}
-								<li><strong>{stats.readyCount}</strong> screening siap dianalisis</li>
+								<li><strong>{stats.readyCount}</strong> screening Siap Dianalisis</li>
 							{/if}
 							{#if stats.draftCount > 0}
 								<li><strong>{stats.draftCount}</strong> draft perlu dilanjutkan</li>
@@ -142,7 +142,7 @@
 					{/if}
 
 					{#if stats.analyzedCount > 0}
-						<p class="analyzed-note">{stats.analyzedCount} hasil analisis tersedia.</p>
+						<p class="analyzed-note">{stats.analyzedCount} screening Sudah Dianalisis.</p>
 					{/if}
 				</div>
 

@@ -52,11 +52,11 @@ export function getSubmissionValidationError(payload: ScreeningDraftPayload) {
 		!student.gender ||
 		!student.address.trim()
 	) {
-		return 'Lengkapi identitas wajib sebelum submit screening.';
+		return 'Lengkapi identitas wajib sebelum menyelesaikan screening.';
 	}
 
 	if (payload.summary.overall.observed < MIN_SUBMIT_OBSERVED_ITEMS) {
-		return 'Isi minimal satu item observasi sebelum submit screening.';
+		return 'Isi minimal satu item observasi sebelum menyelesaikan screening.';
 	}
 
 	return '';
@@ -202,7 +202,7 @@ export function toListItem(row: ScreeningRow): ScreeningListItem {
 
 	return {
 		id: row.id,
-		name: row.name || 'Draft tanpa nama',
+		name: row.name || `Screening #${row.id.slice(0, 4).toUpperCase()}`,
 		screeningId: row.registrationNumber || row.id.slice(0, 8).toUpperCase(),
 		age: formatAge(row.ageMonths),
 		updatedAt: formatDate(row.updatedAt),
