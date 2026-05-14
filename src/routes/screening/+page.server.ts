@@ -1,10 +1,21 @@
+import { env } from '$env/dynamic/private';
 import { listScreenings } from '$lib/server/screenings/repository';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
+	const aiAnalysisEnabled = env.AI_ANALYSIS_ENABLED === 'true';
+
 	try {
+		const screenings = await listScreenings();
+
 		return {
-			screenings: await listScreenings(),
+			screenings: aiAnalysisEnabled
+				? screenings
+				: screenings.map((screening) =>
+						screening.dbStatus === 'READY'
+							? { ...screening, actionLabel: 'Tinjau Screening' }
+							: screening
+					),
 			loadError: ''
 		};
 	} catch (error) {

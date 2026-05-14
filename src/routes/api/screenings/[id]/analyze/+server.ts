@@ -1,3 +1,4 @@
+import { env } from '$env/dynamic/private';
 import { json } from '@sveltejs/kit';
 import { AiConfigurationError, AiProviderError, analyzeScreening } from '$lib/server/ai/kimi';
 import {
@@ -8,6 +9,19 @@ import {
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ params }) => {
+	if (env.AI_ANALYSIS_ENABLED !== 'true') {
+		console.info('ai.analysis.disabled', {
+			screeningId: params.id,
+			provider: env.AI_PROVIDER || 'gemini',
+			status: 'disabled'
+		});
+
+		return json(
+			{ success: false, message: 'Analisis AI sedang dinonaktifkan.' },
+			{ status: 503 }
+		);
+	}
+
 	const screening = await getScreeningById(params.id);
 
 	if (!screening) {

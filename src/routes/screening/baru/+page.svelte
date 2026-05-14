@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { env } from '$env/dynamic/public';
 	import AppShell from '$lib/components/app-shell/AppShell.svelte';
 	import {
 		Accessibility,
@@ -12,6 +13,7 @@
 		ChevronDown,
 		ClipboardCheck,
 		ClipboardList,
+		Download,
 		Ear,
 		Eye,
 		Hand,
@@ -52,6 +54,7 @@
 		{ value: 'no', label: 'Belum Mampu' },
 		{ value: 'unobserved', label: 'Belum Diobservasi' }
 	] satisfies Array<{ value: ScreeningResponse; label: string }>;
+	const enableScreeningExport = env.PUBLIC_ENABLE_SCREENING_EXPORT === 'true';
 
 	type ScreeningFormDraft = {
 		id: string;
@@ -343,6 +346,23 @@
 
 	function toggleSection(sectionId: string) {
 		openSections[sectionId] = !openSections[sectionId];
+	}
+
+	function exportScreeningJson() {
+		const payload = buildExportPayload();
+		const blob = new Blob([JSON.stringify(payload, null, 2)], {
+			type: 'application/json;charset=utf-8'
+		});
+		const url = URL.createObjectURL(blob);
+		const anchor = document.createElement('a');
+		const exportDate = payload.student.screeningDate || new Date().toISOString().slice(0, 10);
+
+		anchor.href = url;
+		anchor.download = `screening-${exportDate}.json`;
+		document.body.append(anchor);
+		anchor.click();
+		anchor.remove();
+		URL.revokeObjectURL(url);
 	}
 </script>
 
@@ -736,6 +756,13 @@
 			</div>
 		{/if}
 
+		{#if enableScreeningExport && currentStep === 4}
+			<p class="export-warning">
+				File JSON dapat berisi data identitas dan hasil screening. Gunakan hanya untuk kebutuhan
+				internal dan jangan dibagikan sembarangan.
+			</p>
+		{/if}
+
 		<footer class="flow-actions">
 			{#if currentStep === 1}
 				<a class="secondary-action" href={resolve('/screening')}>
@@ -767,6 +794,13 @@
 						<ArrowRight size={22} strokeWidth={2} />
 					</button>
 				{:else}
+					{#if enableScreeningExport}
+						<button class="ghost-action" type="button" onclick={exportScreeningJson}>
+							<Download size={21} strokeWidth={2} />
+							<span>Unduh JSON Screening</span>
+						</button>
+					{/if}
+
 					<button class="primary-action" type="button" disabled={isBusy} onclick={submitScreening}>
 						<PlayCircle size={22} strokeWidth={2} />
 						<span>{isSubmitting ? 'Menyelesaikan...' : 'Selesaikan Screening'}</span>
@@ -1060,6 +1094,11 @@
 
 	.error-alert {
 		@apply mt-5 rounded-lg bg-[var(--color-error-container)] px-4 py-3 text-base leading-[1.4] font-semibold text-[var(--color-on-error-container)];
+	}
+
+	.export-warning {
+		@apply m-0 rounded-lg border bg-[var(--color-tertiary-fixed)] px-4 py-3 text-sm leading-[1.5] font-semibold text-[var(--color-tertiary)];
+		border-color: color-mix(in srgb, var(--color-tertiary) 28%, transparent);
 	}
 
 	.flow-actions {

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { env } from '$env/dynamic/public';
 	import AppShell from '$lib/components/app-shell/AppShell.svelte';
 	import { untrack } from 'svelte';
 	import {
@@ -57,9 +58,12 @@
 		data: {
 			screenings: ScreeningListItem[];
 			selected: SelectedScreening | null;
+			aiAnalysisEnabled: boolean;
 			loadError: string;
 		};
 	}>();
+
+	const enableScreeningExport = env.PUBLIC_ENABLE_SCREENING_EXPORT === 'true';
 
 	let screenings = $state<ScreeningListItem[]>(untrack(() => data.screenings));
 	let selected = $state<SelectedScreening | null>(untrack(() => data.selected));
@@ -97,9 +101,10 @@
 		screeningPayload ? getChecklistSummaryRows(screeningPayload) : []
 	);
 	const selectedStatusLabel = $derived(selected ? getStatusLabel(selected.status) : '');
-	const canAnalyzeSelected = $derived(
+	const readyWithoutAnalysis = $derived(
 		Boolean(selected && selected.status === 'READY' && !analysis && !parentSummary)
 	);
+	const canAnalyzeSelected = $derived(data.aiAnalysisEnabled && readyWithoutAnalysis);
 	const canEditSelected = $derived(selected?.status === 'DRAFT');
 	const isAnalyzingSelected = $derived(Boolean(selected && analyzingId === selected.id));
 	const isDeletingSelectedDraft = $derived(Boolean(selected && deletingDraftId === selected.id));
@@ -640,6 +645,9 @@
 	}
 
 	function mapAnalyzeError(status: number, message = '') {
+		if (message.includes('dinonaktifkan')) {
+			return 'Analisis AI sedang dinonaktifkan.';
+		}
 		if (status === 429 || message.includes('membatasi request') || message.includes('kuota')) {
 			return 'Layanan AI sedang membatasi request atau kuota sedang habis. Coba lagi beberapa saat lagi.';
 		}
@@ -664,6 +672,25 @@
 		const disposition = response.headers.get('content-disposition') ?? '';
 		const match = /filename="?([^"]+)"?/i.exec(disposition);
 		return match?.[1] ?? `laporan-screening-${id.slice(0, 8).toUpperCase()}.pdf`;
+	}
+
+	function exportSelectedJson() {
+		if (!selected?.rawPayload) return;
+
+		const blob = new Blob([JSON.stringify(selected.rawPayload, null, 2)], {
+			type: 'application/json;charset=utf-8'
+		});
+		const url = URL.createObjectURL(blob);
+		const anchor = document.createElement('a');
+		const exportDate =
+			selected.rawPayload.student.screeningDate || new Date().toISOString().slice(0, 10);
+
+		anchor.href = url;
+		anchor.download = `screening-${exportDate}-${selected.id.slice(0, 8).toUpperCase()}.json`;
+		document.body.append(anchor);
+		anchor.click();
+		anchor.remove();
+		URL.revokeObjectURL(url);
 	}
 </script>
 
@@ -711,6 +738,18 @@
 						</div>
 
 						<div class="summary-actions">
+							{#if enableScreeningExport && selected.rawPayload}
+								<div class="export-action-block">
+									<p>
+										File JSON dapat berisi data identitas dan hasil screening. Gunakan hanya untuk
+										kebutuhan internal dan jangan dibagikan sembarangan.
+									</p>
+									<button class="print-action" type="button" onclick={exportSelectedJson}>
+										<Download size={18} strokeWidth={1.9} />
+										<span>Unduh JSON Screening</span>
+									</button>
+								</div>
+							{/if}
 							<button
 								class="print-action"
 								type="button"
@@ -965,11 +1004,17 @@
 								{#if selected.status === 'DRAFT'}
 									<h2>Screening masih draft</h2>
 									<p>Lanjutkan pengisian sebelum dianalisis.</p>
-								{:else if canAnalyzeSelected}
+								{:else if readyWithoutAnalysis && data.aiAnalysisEnabled}
 									<h2>Screening Siap Dianalisis</h2>
 									<p>
 										Data screening sudah tersimpan dan siap diproses oleh AI sebagai dukungan
 										screening awal.
+									</p>
+								{:else if readyWithoutAnalysis}
+									<h2>Screening Siap Ditinjau</h2>
+									<p>
+										Analisis AI sedang dinonaktifkan. Gunakan Export JSON untuk mengirim data
+										screening ke tim.
 									</p>
 								{:else}
 									<h2>Status screening belum bisa dianalisis</h2>
@@ -1004,6 +1049,19 @@
 								>
 									{isAnalyzingSelected ? 'Menganalisis...' : 'Analisis AI'}
 								</button>
+							{/if}
+
+							{#if enableScreeningExport && selected.rawPayload && selected.status !== 'DRAFT'}
+								<div class="export-action-block">
+									<p>
+										File JSON dapat berisi data identitas dan hasil screening. Gunakan hanya untuk
+										kebutuhan internal dan jangan dibagikan sembarangan.
+									</p>
+									<button class="secondary-action export-action" type="button" onclick={exportSelectedJson}>
+										<Download size={18} strokeWidth={1.9} />
+										<span>Unduh JSON Screening</span>
+									</button>
+								</div>
 							{/if}
 						</div>
 					</section>
@@ -1131,6 +1189,15 @@
 
 	.summary-actions {
 		@apply mt-5 flex flex-wrap gap-3;
+	}
+
+	.export-action-block {
+		@apply flex max-w-[460px] flex-col items-start gap-2 rounded-lg border bg-[var(--color-tertiary-fixed)] p-3;
+		border-color: color-mix(in srgb, var(--color-tertiary) 28%, transparent);
+	}
+
+	.export-action-block p {
+		@apply m-0 text-sm leading-[1.45] font-semibold text-[var(--color-tertiary)];
 	}
 
 	.print-action {
@@ -1312,6 +1379,15 @@
 
 	.secondary-action:hover:not(:disabled) {
 		@apply bg-[var(--color-error-container)];
+	}
+
+	.export-action {
+		@apply gap-2 text-[var(--color-primary)];
+		border-color: var(--color-outline-variant);
+	}
+
+	.export-action:hover:not(:disabled) {
+		@apply bg-[var(--color-surface-container-low)];
 	}
 
 	@media (max-width: 1100px) {

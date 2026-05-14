@@ -31,6 +31,7 @@
 	const notes = [
 		'Hasil bukan diagnosis medis/psikologis',
 		'Hasil hanya bahan screening awal dan diskusi',
+		'Jika Analisis AI sedang dinonaktifkan, data screening dapat diekspor sebagai JSON untuk ditinjau oleh tim.',
 		'Keputusan lanjutan perlu dikonfirmasi guru pendamping, psikolog, dokter, atau tenaga ahli'
 	];
 
